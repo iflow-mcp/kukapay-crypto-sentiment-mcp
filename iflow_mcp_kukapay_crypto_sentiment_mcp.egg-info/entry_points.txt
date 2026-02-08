@@ -1,0 +1,2 @@
+[console_scripts]
+crypto-sentiment-mcp = main:main

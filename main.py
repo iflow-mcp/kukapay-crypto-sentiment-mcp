@@ -8,10 +8,7 @@ load_dotenv()
 
 mcp = FastMCP("CryptoSentiment")
 SANTIMENT_API_KEY = os.getenv("SANTIMENT_API_KEY")
-if not SANTIMENT_API_KEY:
-    raise ValueError("SANTIMENT_API_KEY not found in environment variables. Please set it in .env file.")
 SANTIMENT_API_URL = "https://api.santiment.net/graphql"
-HEADERS = {"Authorization": f"Apikey {SANTIMENT_API_KEY}"}
 
 def fetch_santiment_data(metric: str, asset: str, days: int) -> dict:
     now = datetime.now(UTC)
@@ -34,7 +31,8 @@ def fetch_santiment_data(metric: str, asset: str, days: int) -> dict:
       }}
     }}
     """
-    response = requests.post(SANTIMENT_API_URL, json={"query": query}, headers=HEADERS)
+    headers = {"Authorization": f"Apikey {SANTIMENT_API_KEY}"}
+    response = requests.post(SANTIMENT_API_URL, json={"query": query}, headers=headers)
     result = response.json()
     if result.get("errors"):
         raise Exception(f"API error: {result.get('errors')}")
@@ -57,7 +55,8 @@ def fetch_trending_words(days: int = 7) -> dict:
       }}
     }}
     """
-    response = requests.post(SANTIMENT_API_URL, json={"query": query}, headers=HEADERS)
+    headers = {"Authorization": f"Apikey {SANTIMENT_API_KEY}"}
+    response = requests.post(SANTIMENT_API_URL, json={"query": query}, headers=headers)
     result = response.json()
     if result.get("errors"):
         raise Exception(f"API error: {result.get('errors')}")
@@ -79,6 +78,8 @@ def get_sentiment_balance(asset: str, days: int = 7) -> str:
     - A string with the average sentiment balance (e.g., "Bitcoin's sentiment balance over the past 7 days is 12.5").
     """
     try:
+        if not SANTIMENT_API_KEY:
+            return "SANTIMENT_API_KEY not configured. Please set the API key to use this tool."
         data = fetch_santiment_data("sentiment_balance_total", asset, days)
         timeseries = data.get("data", {}).get("getMetric", {}).get("timeseriesData", [])
         if not timeseries:
@@ -104,6 +105,8 @@ def get_social_volume(asset: str, days: int = 7) -> str:
     - A string with the total social volume (e.g., "Bitcoin's social volume over the past 7 days is 15,000 mentions").
     """
     try:
+        if not SANTIMENT_API_KEY:
+            return "SANTIMENT_API_KEY not configured. Please set the API key to use this tool."
         data = fetch_santiment_data("social_volume_total", asset, days)
         timeseries = data.get("data", {}).get("getMetric", {}).get("timeseriesData", [])
         if not timeseries:
@@ -130,6 +133,8 @@ def alert_social_shift(asset: str, threshold: float = 50.0, days: int = 7) -> st
     - A string indicating if a shift occurred (e.g., "Bitcoin's social volume spiked by 75.0% in the last 24 hours" or "Bitcoin's social volume dropped by 60.0% in the last 24 hours").
     """
     try:
+        if not SANTIMENT_API_KEY:
+            return "SANTIMENT_API_KEY not configured. Please set the API key to use this tool."
         data = fetch_santiment_data("social_volume_total", asset, days)
         timeseries = data.get("data", {}).get("getMetric", {}).get("timeseriesData", [])
         
@@ -164,6 +169,8 @@ def get_trending_words(days: int = 7, top_n: int = 5) -> str:
     - A string listing the top trending words (e.g., "Top 5 trending words over the past 7 days: 'halving', 'bullrun', 'defi', 'nft', 'pump'").
     """
     try:
+        if not SANTIMENT_API_KEY:
+            return "SANTIMENT_API_KEY not configured. Please set the API key to use this tool."
         data = fetch_trending_words(days)
         trends = data.get("data", {}).get("getTrendingWords", [])
         if not trends:
@@ -205,6 +212,8 @@ def get_social_dominance(asset: str, days: int = 7) -> str:
     - A string with the average social dominance (e.g., "Bitcoin's social dominance over the past 7 days is 25.3%").
     """
     try:
+        if not SANTIMENT_API_KEY:
+            return "SANTIMENT_API_KEY not configured. Please set the API key to use this tool."
         data = fetch_santiment_data("social_dominance_total", asset, days)
         timeseries = data.get("data", {}).get("getMetric", {}).get("timeseriesData", [])
         if not timeseries:
@@ -214,5 +223,8 @@ def get_social_dominance(asset: str, days: int = 7) -> str:
     except Exception as e:
         return f"Error fetching social dominance for {asset}: {str(e)}"
 
-if __name__ == "__main__":
+def main():
     mcp.run()
+
+if __name__ == "__main__":
+    main()
